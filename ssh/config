@@ -1,7 +1,19 @@
+IgnoreUnknown UseKeychain
+
+Include ~/.orbstack/ssh/config
+
 Host *
   AddKeysToAgent yes
   UseKeychain yes
+
+Match exec "test $(uname) = Darwin"
   XAuthLocation /usr/X11/bin/xauth
 
 Host github.com
-  IdentityFile ~/.ssh/id_rsa
+  IdentityFile ~/.ssh/id_ed25519
+
+Host nas
+  IdentityFile ~/.ssh/nas_root
+
+Host backup-server
+  IdentityFile ~/.ssh/backup_server_chris

@@ -4,14 +4,12 @@ syntax on
 
 let mapleader=","
 
-set rtp+=/usr/local/opt/fzf
 set rtp+=~/.vim/bundle/Vundle.vim
 call vundle#begin()
 
 Plugin 'VundleVim/Vundle.vim'
 
 Plugin 'tpope/vim-fugitive'
-Plugin 'git://git.wincent.com/command-t.git'
 Plugin 'rstacruz/sparkup', {'rtp': 'vim/'}
 Plugin 'ascenator/L9', {'name': 'newL9'}
 
@@ -25,6 +23,7 @@ Plugin 'vim-airline/vim-airline'
 Plugin 'vim-airline/vim-airline-themes'
 Plugin 'sheerun/vim-polyglot'
 
+Plugin 'junegunn/fzf'
 Plugin 'junegunn/fzf.vim'
 
 " === End of Plugins ===
@@ -60,8 +59,7 @@ let g:syntastic_check_on_wq = 0
 
 
 "Vim colorschemes
-colorscheme monokai
-" colorscheme molokai
+colorscheme Monokai
 
 
 "Vim Toolbar with airline

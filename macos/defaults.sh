@@ -36,12 +36,12 @@ defaults write com.apple.SoftwareUpdate ScheduleFrequency -int 1
 
 ##### Dock Applications #####
 dockutil --no-restart --remove all
-dockutil --no-restart --add "/Applications/Music.app"
+dockutil --no-restart --add "/System/Applications/Music.app"
 dockutil --no-restart --add "/Applications/Visual Studio Code.app"
 dockutil --no-restart --add "/Applications/Xcode.app"
 dockutil --no-restart --add "/Applications/Firefox.app"
 dockutil --no-restart --add "/Applications/iTerm.app"
-dockutil --no-restart --add "/Applications/System Preferences.app"
+dockutil --no-restart --add "/System/Applications/System Settings.app"
 
 dockutil --no-restart --add "/Applications" --view grid --display folder --section others --sort name
 dockutil --no-restart --add "~/Documents" --view grid --display folder --section others --sort name

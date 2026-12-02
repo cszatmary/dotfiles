@@ -4,9 +4,6 @@ alias pn='pnpm'
 alias px='pnpx'
 alias pnr='pnpm run'
 
-# lj - list jobs
-alias lj='jobs'
-
 alias clr='clear'
 alias reload!='source ~/.zshrc'
 
@@ -33,25 +30,9 @@ RED="\033[0;31m"
 
 ### Setup functions ###
 
+# Pulls the latest dotfiles and applies them to this machine
 update_dotfiles() {
-    CURRENT_DIR="$(pwd)"
-    cd ~/.dotfiles
-
-    NO_UPDATE="Already up to date."
-    if [[ "$(git pull)" == $NO_UPDATE ]]; then
-        echo $NO_UPDATE
-    else
-        source ~/.zshrc
-        echo "${GREEN}Successfully updated!"
-    fi
-
-    cd "$CURRENT_DIR"
-}
-
-# Change directories and list contents
-# Can specify any ls options
-cdl() {
-	cd $1 && ls $2
+    git -C ~/.dotfiles pull && node ~/.dotfiles/setup.ts && source ~/.zshrc
 }
 
 # Creates a new directory and automatically changes into it
@@ -59,9 +40,9 @@ nwdir() {
     mkdir $1 && cd $1
 }
 
-# Prevent dangerious use of rm!
+# Prevent dangerous use of rm!
 rm() {
-    echo "${ORANGE}Using rm is highly discourage as the changes are irreversible. Consider using the trash function instead."
+    echo "${ORANGE}Using rm is highly discouraged as the changes are irreversible. Consider using the trash function instead."
     read "shouldContinue?Are you sure you want to continue with rm? [y/n]: "
 
     # To be safe if anything other than y or yes is entered exit the function
@@ -71,7 +52,7 @@ rm() {
     for arg in "$@"; do
         if [[ "$arg" == "/" || "$arg" == "~" ]]; then
             echo "${MAGENTA}ERROR! Do not delete $arg!" >&2
-            exit 1;
+            return 1;
         fi
     done
 
