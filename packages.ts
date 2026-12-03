@@ -4,7 +4,7 @@ export type Package = {
   name: string;
   // link: a formula Homebrew installs without linking it, so setup.ts links it.
   mac?: { brew: string; link?: true } | { cask: string } | false;
-  fedora?: { dnf: string } | { brew: string } | { flatpak: string } | false;
+  fedora?: { dnf: string; repo?: DnfRepo } | { brew: string } | { flatpak: string } | false;
   ubuntu?:
     | { apt: string; repo?: AptRepo }
     | { brew: string }
@@ -15,6 +15,10 @@ export type Package = {
 // An apt repository that isn't Ubuntu's own. setup.ts adds it, for this Ubuntu release, before
 // installing from it.
 export type AptRepo = { url: string; key: string; component: string };
+
+// A dnf repository that isn't Fedora's own. setup.ts adds it before installing from it.
+// packageCheck: false for a repository that signs its package list but not the packages.
+export type DnfRepo = { id: string; name: string; url: string; key: string; packageCheck: boolean };
 
 export type PackageList = {
   // How `name` is installed on a system the package says nothing about. false: not installed.
@@ -30,6 +34,31 @@ const dockerAptRepo: AptRepo = {
   url: "https://download.docker.com/linux/ubuntu",
   key: "https://download.docker.com/linux/ubuntu/gpg",
   component: "stable",
+};
+
+const onePasswordDnfRepo: DnfRepo = {
+  id: "1password",
+  name: "1Password Stable Channel",
+  url: "https://downloads.1password.com/linux/rpm/stable/$basearch",
+  key: "https://downloads.1password.com/linux/keys/1password.asc",
+  packageCheck: true,
+};
+
+// The repository Slack's own rpm sets up for updates.
+const slackDnfRepo: DnfRepo = {
+  id: "slack",
+  name: "slack",
+  url: "https://packagecloud.io/slacktechnologies/slack/fedora/21/$basearch",
+  key: "https://packagecloud.io/slacktechnologies/slack/gpgkey",
+  packageCheck: false,
+};
+
+const chromeDnfRepo: DnfRepo = {
+  id: "google-chrome",
+  name: "google-chrome",
+  url: "https://dl.google.com/linux/chrome/rpm/stable/$basearch",
+  key: "https://dl.google.com/linux/linux_signing_key.pub",
+  packageCheck: true,
 };
 
 export const tools: PackageList = {
@@ -99,7 +128,7 @@ export const apps: PackageList = {
   packages: [
     {
       name: "1password",
-      fedora: { flatpak: "com.onepassword.OnePassword" },
+      fedora: { dnf: "1password", repo: onePasswordDnfRepo },
       ubuntu: { snap: "1password" },
     },
     { name: "1password-cli" },
@@ -110,7 +139,7 @@ export const apps: PackageList = {
     // Fedora ships Firefox as a dnf package. A Flatpak beside it starts with an empty profile.
     { name: "firefox", fedora: { dnf: "firefox" }, ubuntu: { snap: "firefox" } },
     { name: "flux-app" },
-    { name: "google-chrome", fedora: { flatpak: "com.google.Chrome" } },
+    { name: "google-chrome", fedora: { dnf: "google-chrome-stable", repo: chromeDnfRepo } },
     { name: "iterm2" },
     { name: "mac-mouse-fix" },
     { name: "nordvpn", ubuntu: { snap: "nordvpn" } },
@@ -118,7 +147,7 @@ export const apps: PackageList = {
     { name: "orbstack" },
     { name: "plex", fedora: { flatpak: "tv.plex.PlexDesktop" }, ubuntu: { snap: "plex-desktop" } },
     { name: "rocket" },
-    { name: "slack", fedora: { flatpak: "com.slack.Slack" }, ubuntu: { snap: "slack" } },
+    { name: "slack", fedora: { dnf: "slack", repo: slackDnfRepo }, ubuntu: { snap: "slack" } },
     { name: "visual-studio-code", ubuntu: { snap: "code", classic: true } },
     { name: "xquartz" },
   ],

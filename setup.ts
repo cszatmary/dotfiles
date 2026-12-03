@@ -137,7 +137,8 @@ function packageCommands(ctx: Context): Command[] {
     source: Source;
     name: string;
     link?: boolean;
-    repo?: packages.AptRepo;
+    aptRepo?: packages.AptRepo;
+    dnfRepo?: packages.DnfRepo;
     classic?: true;
   }[] = [];
   for (const list of [packages.tools, packages.apps]) {
@@ -153,11 +154,11 @@ function packageCommands(ctx: Context): Command[] {
       } else if ("cask" in from) {
         wanted.push({ source: "cask", name: from.cask });
       } else if ("dnf" in from) {
-        wanted.push({ source: "dnf", name: from.dnf });
+        wanted.push({ source: "dnf", name: from.dnf, dnfRepo: from.repo });
       } else if ("flatpak" in from) {
         wanted.push({ source: "flatpak", name: from.flatpak });
       } else if ("apt" in from) {
-        wanted.push({ source: "apt", name: from.apt, repo: from.repo });
+        wanted.push({ source: "apt", name: from.apt, aptRepo: from.repo });
       } else {
         wanted.push({ source: "snap", name: from.snap, classic: from.classic });
       }
@@ -209,12 +210,38 @@ function packageCommands(ctx: Context): Command[] {
     const names = missing.map((pkg) => pkg.name);
 
     switch (source) {
-      case "dnf":
-        commands.push(["sudo", "dnf", "install", "-y", ...names]);
+      case "dnf": {
+        // A repository that isn't Fedora's own is added first, with its signing key. Fedora
+        // ships some of these files switched off, so the install switches the repository on.
+        const enable: string[] = [];
+        for (const repo of new Set(missing.map((pkg) => pkg.dnfRepo))) {
+          if (repo === undefined) {
+            continue;
+          }
+          enable.push(`--enablerepo=${repo.id}`);
+          const repoFile = `/etc/yum.repos.d/${repo.id}.repo`;
+          if (fs.existsSync(repoFile)) {
+            continue;
+          }
+          const lines = [
+            `[${repo.id}]`,
+            `name=${repo.name}`,
+            `baseurl=${repo.url}`,
+            "enabled=1",
+            `gpgcheck=${repo.packageCheck ? 1 : 0}`,
+            "repo_gpgcheck=1",
+            `gpgkey=${repo.key}`,
+          ];
+          const quoted = lines.map((line) => `'${line}'`).join(" ");
+          commands.push(["sudo", "rpm", "--import", repo.key]);
+          commands.push(["sudo", "sh", "-c", `printf '%s\\n' ${quoted} > ${repoFile}`]);
+        }
+        commands.push(["sudo", "dnf", "install", "-y", ...enable, ...names]);
         break;
+      }
       case "apt":
         // A repository that isn't Ubuntu's own is added first, with its signing key.
-        for (const repo of new Set(missing.map((pkg) => pkg.repo))) {
+        for (const repo of new Set(missing.map((pkg) => pkg.aptRepo))) {
           if (repo === undefined) {
             continue;
           }
